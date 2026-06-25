@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Ethics - 60 MCQs - Interactive Examination Simulator</title>
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #090d16, #111827);
+            --accent-gradient: linear-gradient(90deg, #3b82f6, #10b981);
+            --bg-color: #0b0f19;
+            --card-bg: #111827;
+            --text-main: #f8fafc;
+            --text-sub: #94a3b8;
+            --success: #10b981;
+            --error: #ef4444;
+            --border-subtle: #1f2937;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 40px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            direction: ltr;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* شريط الدعاء الديناميكي المثبت في الأعلى */
+        .global-prayer-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(90deg, #064e3b, #022c22);
+            color: #a7f3d0;
+            text-align: center;
+            padding: 12px 15px;
+            font-size: 15px;
+            font-weight: 700;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            border-bottom: 2px solid #10b981;
+            display: none;
+            direction: rtl;
+        }
+
+        /* شاشة البداية الزجاجية الفاخرة */
+        #introScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-gradient);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .intro-card {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 45px 35px;
+            border-radius: 24px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: 650px;
+            width: 100%;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+            animation: scaleUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes scaleUp {
+            from { transform: scale(0.92); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .intro-title {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 5px;
+            background: linear-gradient(90deg, #60a5fa, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .pulse-badge {
+            background: #ef4444;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            animation: pulse 1.8s infinite;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            70% { transform: scale(1.04); box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .intro-prayer-box {
+            font-size: 19px;
+            font-weight: 600;
+            color: #a7f3d0;
+            margin: 25px 0;
+            min-height: 60px;
+            direction: rtl;
+            line-height: 1.7;
+            border-right: 4px solid #10b981;
+            padding-right: 15px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.4);
+        }
+
+        .prayer-input-field {
+            width: 100%;
+            padding: 14px 20px;
+            background: rgba(17, 24, 39, 0.8);
+            border: 2px solid #374151;
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 15px;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.25s ease;
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .prayer-input-field:focus {
+            border-color: #3b82f6;
+        }
+
+        .start-btn {
+            background: var(--accent-gradient);
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            padding: 16px 45px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.35);
+            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 35px rgba(59, 130, 246, 0.5);
+        }
+
+        .wrapper {
+            margin-top: 85px;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .quiz-metrics {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1f2937;
+            padding: 16px 28px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-subtle);
+            font-weight: 600;
+            font-size: 15px;
+            color: #e2e8f0;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background-color: #374151;
+            border-radius: 3px;
+            margin-bottom: 35px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3b82f6, #60a5fa);
+            transition: width 0.3s ease;
+        }
+
+        .question-card {
+            display: none !important;
+        }
+
+        .question-card.active {
+            display: block !important;
+            animation: slideCardIn 0.3s ease-out forwards;
+        }
+
+        @keyframes slideCardIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-text {
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 25px;
+            line-height: 1.5;
+            letter-spacing: 0.3px;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .option-item {
+            background: #1f2937;
+            border: 2px solid #374151;
+            padding: 16px 24px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            color: #cbd5e1;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .option-item:hover {
+            background: #2d3748;
+            border-color: #3b82f6;
+            color: #60a5fa;
+            transform: translateX(4px);
+        }
+
+        .option-item.correct {
+            background-color: #064e3b !important;
+            border-color: var(--success) !important;
+            color: #a7f3d0 !important;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .option-item.incorrect {
+            background-color: #7f1d1d !important;
+            border-color: var(--error) !important;
+            color: #fca5a5 !important;
+            animation: shake 0.3s ease-in-out;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .explanation-box {
+            background: linear-gradient(135deg, #064e3b, #022c22);
+            border-left: 5px solid var(--success);
+            padding: 22px;
+            border-radius: 8px;
+            margin-top: 25px;
+            display: none;
+            font-size: 15px;
+            color: #a7f3d0;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .explanation-box h4 {
+            margin: 0 0 6px 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #34d399;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 35px;
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 24px;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-secondary {
+            background-color: #4b5563;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #374151;
+        }
+
+        .btn-wrong-retake {
+            background: linear-gradient(135deg, #dc2626, #e11d48);
+            color: white;
+            margin-top: 15px;
+        }
+
+        .btn-wrong-retake:hover {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            box-shadow: 0 5px 20px rgba(239, 68, 68, 0.4);
+        }
+
+        .summary-panel {
+            text-align: center;
+            display: none;
+        }
+
+        .score-box {
+            font-size: 68px;
+            font-weight: 800;
+            color: #60a5fa;
+            margin: 20px 0;
+        }
+
+        .heart-particle {
+            position: fixed;
+            pointer-events: none;
+            font-size: 24px;
+            z-index: 9999;
+            top: -40px;
+            animation: globalCascadeDown 2.4s linear forwards;
+        }
+
+        @keyframes globalCascadeDown {
+            0% { transform: translateY(0) scale(0.4) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.85; transform: translateY(40px) scale(1) rotate(30deg); }
+            100% { transform: translateY(105vh) translateX(var(--x-move)) scale(1.2) rotate(var(--rot-move)); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="global-prayer-banner" id="globalPrayerBanner">
+    </div>
+
+<div id="introScreen">
+    <div class="intro-card">
+        <div class="pulse-badge">Live Simulator Engine</div>
+        <div class="intro-title">Medical Ethics - 60 MCQs</div>
+        
+        <div class="intro-prayer-box" id="introPrayerBox"></div>
+
+        <input type="text" class="prayer-input-field" id="userCustomPrayerInput" value="💚 لو الملف ده سهل عليكم أي حاجة، أتمنى تفتكروني بدعوة حلوة بظهر الغيب بالتوفيق وتيسير الحال.. ربنا يكلل تعبنا كلنا بالنجاح 💚">
+        
+        <button class="start-btn" onclick="launchExamEnvironment()">➔ Enter Examination</button>
+    </div>
+</div>
+
+<div class="wrapper" id="examWrapper" style="display: none;">
+    <div class="container">
+        <div class="quiz-metrics">
+            <span id="questionNum">Question 1 of 0</span>
+            <span id="scoreBadge">Score: 0</span>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBarFill"></div>
+        </div>
+
+        <div id="dynamicQuizContainer">
+            </div>
+
+        <div class="nav-footer">
+            <button class="btn btn-secondary" id="prevQuestionBtn" onclick="navigateQuestion(-1)" disabled>Previous</button>
+            <button class="btn btn-primary" id="nextQuestionBtn" onclick="navigateQuestion(1)">Next Question</button>
+        </div>
+
+        <div class="summary-panel" id="finalSummaryPanel">
+            <h2>🎉 Simulation Terminated!</h2>
+            <p id="summaryMessageText">Review your tactical score and parameters below.</p>
+            <div class="score-box" id="finalScoreDisplay">0 / 0</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; max-width: 300px; margin: 0 auto;">
+                <button class="btn btn-primary" onclick="resetFullExamState()">Restart Full Exam</button>
+                <button class="btn btn-wrong-retake" id="retakeWrongBtn" style="display: none;" onclick="startWrongQuestionsOnlyMode()">➔ Retake Wrong Questions Only</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+const defaultPrayerText = "💚 لو الملف ده سهل عليكم أي حاجة، أتمنى تفتكروني بدعوة حلوة بظهر الغيب بالتوفيق وتيسير الحال.. ربنا يكلل تعبنا كلنا بالنجاح 💚";
+let textCharIdx = 0;
+
+function playIntroTypewriter() {
+    if (textCharIdx < defaultPrayerText.length) {
+        document.getElementById("introPrayerBox").innerHTML += defaultPrayerText.charAt(textCharIdx);
+        textCharIdx++;
+        setTimeout(playIntroTypewriter, 45);
+    }
+}
+
+// مصفوفة الأسئلة الأساسية التي سيتم حقنها من السيرفر
+const masterExamSet = [
+  {
+    "q": "The time of an informed consent ends when:",
+    "options": [
+      "a- The patient leaves the facility",
+      "b- The procedure or study ends",
+      "c- submits the procedure",
+      "d- patient agree to the consent"
+    ],
+    "correct": 1,
+    "rationale": "Consent is tied to a specific proposed treatment or study. Once that specific medical intervention or procedure concludes, the consent for it naturally ends."
+  },
+  {
+    "q": "When can a woman have an abortion in Egypt?",
+    "options": [
+      "a- Hormone dependent malignancy",
+      "b- when mother asks",
+      "c- Maternal financial instability",
+      "d- birth control"
+    ],
+    "correct": 0,
+    "rationale": "Legal or therapeutic abortion is indicated for maternal causes such as chronic diseases or malignancy, especially hormone-dependent ones, to save the mother's life."
+  },
+  {
+    "q": "The futility of medical care depends on?",
+    "options": [
+      "a- Whether the treatment have an overall benefit on the patient",
+      "b- when patients wants",
+      "c- when all doctors agree on a treatment",
+      "d- whether treatment make patient live a bit longer"
+    ],
+    "correct": 0,
+    "rationale": "Medical futility is determined when a treating health care provider judges that further medical treatment or intervention would have no useful result or realistic likelihood of medical benefit to the patient."
+  },
+  {
+    "q": "What type of insemination is legal in Egypt?",
+    "options": [
+      "a- homologous",
+      "b- donor",
+      "c- Surrogacy using donor egg and donor sperm",
+      "d- Artificial insemination using anonymous sperm"
+    ],
+    "correct": 0,
+    "rationale": "Artificial insemination homologous (AIH), where the semen is obtained from the spouse, is a legal procedure, while donor insemination (AID) is illegal and against morals and religions in Egypt."
+  },
+  {
+    "q": "A less ideal outcome that is unrelated to the quality of the medical care:",
+    "options": [
+      "a- medical maloccurence",
+      "b- medical malpractice",
+      "c- Negligence",
+      "d- Liability"
+    ],
+    "correct": 0,
+    "rationale": "Medical maloccurrence is defined as a less than ideal outcome that is unrelated to the quality of medical care delivered by the health care team, such as unavoidable complications."
+  },
+  {
+    "q": "A patient has lost consent when:",
+    "options": [
+      "a- under 18 years",
+      "b- traumatic coma",
+      "c- dellerium patient",
+      "d- all of the above"
+    ],
+    "correct": 3,
+    "rationale": "Decision-making capacity is lost in minors (under the age of majority), in cases of coma (traumatic, toxic, metabolic), and in significant psychological illnesses like delirium."
+  },
+  {
+    "q": "Conditions when disclosing professional secrecy is permissible:",
+    "options": [
+      "a- by request of patient",
+      "b- for the sake of doctor himself",
+      "c- for the sake of public",
+      "d- all of the above"
+    ],
+    "correct": 3,
+    "rationale": "Disclosure is permissible on the request of the patient, for the sake of the public (e.g., infectious diseases), and for the doctor to defend himself against malpractice claims."
+  },
+  {
+    "q": "The right of the patient to refuse or accept the proposed examination:",
+    "options": [
+      "a- autonomy",
+      "b- paternalism",
+      "c- benefecience",
+      "d- confidentiality"
+    ],
+    "correct": 0,
+    "rationale": "Patient autonomy is the fundamental principle that refers to the patient's right to refuse or accept the proposed examination, investigations, or treatment based on free decision."
+  },
+  {
+    "q": "Lack of reasonable medical skills defined as:",
+    "options": [
+      "a- negligence",
+      "b- incompetence",
+      "c- trustworthiness",
+      "d- Impairment"
+    ],
+    "correct": 1,
+    "rationale": "Incompetence is strictly defined as the lack of reasonable medical skills or failure to follow basic medical principles."
+  },
+  {
+    "q": "Prioritizing limited hospital beds based on the urgency of a patient's condition rather than 'first-come, first-served' is an application of which ethical principle?",
+    "options": [
+      "a- Principle of Beneficence",
+      "b- Principle of Justice",
+      "c- Principle of Veracity",
+      "d- Principle of Fidelity"
+    ],
+    "correct": 1,
+    "rationale": "The principle of justice implies fairness in the distribution of medical services and resource allocation based on fair criteria."
+  },
+  {
+    "q": "In Medical Practice, obtaining informed consent means the voluntary agreement of the patient to undergo:",
+    "options": [
+      "a- Only therapeutic treatments",
+      "b- Only diagnostic investigations",
+      "c- A specific medical intervention, whether diagnostic or therapeutic",
+      "d- Any future procedures decided by the physician"
+    ],
+    "correct": 2,
+    "rationale": "Consent means the voluntary agreement of the patient to undergo a specific medical intervention, whether it is a diagnostic investigation or a therapeutic treatment."
+  },
+  {
+    "q": "Which of the following is the most legally substantiated form of consent and is mandatory for major surgical procedures?",
+    "options": [
+      "a- Oral Consent",
+      "b- Implied Consent",
+      "c- Written Consent",
+      "d- Assent"
+    ],
+    "correct": 2,
+    "rationale": "Written consent is the most legally substantiated form, requires the patient's signature, and is mandatory for major surgical procedures and general anesthesia."
+  },
+  {
+    "q": "Treating a competent adult patient against their explicit will is legally classified as:",
+    "options": [
+      "a- Corporate negligence",
+      "b- Medical maloccurrence",
+      "c- Assault and battery",
+      "d- Benevolent deception"
+    ],
+    "correct": 2,
+    "rationale": "Touching a patient or performing any medical procedure without valid consent is equivalent to attacking someone and is legally classified as assault and battery."
+  },
+  {
+    "q": "A competent adult patient accepts local first aid for a wound but refuses ambulance transport to the hospital. This situation reflects the patient's right to:",
+    "options": [
+      "a- Partial Refusal",
+      "b- Implied Consent",
+      "c- Complete withdrawal of care",
+      "d- Surrogate decision making"
+    ],
+    "correct": 0,
+    "rationale": "Partial refusal means that a patient can accept one specific component of care (like first aid) while legally refusing another part (like transport), without being forced to accept the whole package."
+  },
+  {
+    "q": "For a patient to possess valid capacity to give consent, they must be oriented to which 3 spheres?",
+    "options": [
+      "a- Disease, Treatment, Alternatives",
+      "b- Time, Place, and Persons",
+      "c- Self, Doctor, and Hospital",
+      "d- Past, Present, and Future"
+    ],
+    "correct": 1,
+    "rationale": "A patient must be conscious, fully awake, and oriented to three spheres: Time, Place, and Persons to have decision-making capacity."
+  },
+  {
+    "q": "In a critical emergency where immediate intervention is required to save a life and no surrogate is available, what does the legal decision tree dictate?",
+    "options": [
+      "a- The physician must wait for a court order",
+      "b- The physician must withhold treatment to respect autonomy",
+      "c- Consent is legally presumed and treatment can proceed immediately",
+      "d- The physician must consult two other specialists before acting"
+    ],
+    "correct": 2,
+    "rationale": "Under the Emergency Exception Rule, if immediate intervention is required to save a life and no surrogate is available, consent is legally presumed and the physician can proceed immediately."
+  },
+  {
+    "q": "Which principle involves telling the truth, except in some cases where 'benevolent deception' is practiced?",
+    "options": [
+      "a- Autonomy",
+      "b- Veracity",
+      "c- Justice",
+      "d- Fidelity"
+    ],
+    "correct": 1,
+    "rationale": "The principle of veracity involves telling the truth, although in some cases benevolent deception may be practiced."
+  },
+  {
+    "q": "To protect a patient's privacy during a physical examination, the health care provider must ensure that:",
+    "options": [
+      "a- The examination takes place in a waiting area",
+      "b- The patient's entire body is exposed",
+      "c- The examination takes place in isolation from other patients",
+      "d- Unrelated non-hospital persons are present"
+    ],
+    "correct": 2,
+    "rationale": "Providers must make sure all physical examinations take place in isolation from other patients and avoid examining patients in corridors or waiting areas to protect privacy."
+  },
+  {
+    "q": "In the SPIKES protocol for breaking bad news, the 'P' stands for:",
+    "options": [
+      "a- Paternalism",
+      "b- Patient safety",
+      "c- Assessing the patient's Perception",
+      "d- Performing further tests"
+    ],
+    "correct": 2,
+    "rationale": "The second step in the SPIKES protocol is 'P,' which stands for Assessing the patient's Perception by establishing what they already know about their health."
+  },
+  {
+    "q": "When giving KNOWLEDGE and information to a patient (Step 4 of SPIKES), the physician should:",
+    "options": [
+      "a- Use complex medical jargon to be accurate",
+      "b- Deliver all information in a single, steady monologue",
+      "c- Minimize the severity of the situation to 'soften the blow'",
+      "d- Use simple language and pause frequently to check for understanding"
+    ],
+    "correct": 3,
+    "rationale": "Physicians should use simple language, pause frequently to check for understanding, and avoid delivering information in a single steady monologue."
+  },
+  {
+    "q": "An overriding of individual choices or intentional actions by a physician in order to provide benefit to the patient is known as:",
+    "options": [
+      "a- Autonomy",
+      "b- Paternalism",
+      "c- Veracity",
+      "d- Informed consent"
+    ],
+    "correct": 1,
+    "rationale": "Paternalism is defined as overriding individual choices or actions to provide benefit to that individual, and it is considered a violation of the patient's autonomy rights."
+  },
+  {
+    "q": "A surgeon operates on the wrong limb. This criminal aspect of medical malpractice is considered:",
+    "options": [
+      "a- Criminal indifference",
+      "b- Gross incompetence",
+      "c- Undue interference",
+      "d- Inattention"
+    ],
+    "correct": 2,
+    "rationale": "Undue interference by a physician includes actions such as amputating the wrong limb or surgically grading lymphoma instead of using imaging."
+  },
+  {
+    "q": "A hospital is held liable for providing defective equipment and retaining incompetent employees. This falls under:",
+    "options": [
+      "a- Contributory negligence",
+      "b- Composite negligence",
+      "c- Corporate negligence",
+      "d- Professional misconduct"
+    ],
+    "correct": 2,
+    "rationale": "Corporate negligence occurs when a hospital fails to meet accepted standards, such as providing defective equipment or retaining incompetent employees."
+  },
+  {
+    "q": "A physician issuing certificates of efficiency in modern medicine to unqualified persons is an act of:",
+    "options": [
+      "a- Medical maloccurrence",
+      "b- Contributory negligence",
+      "c- Professional Misconduct",
+      "d- Therapeutic misadventure"
+    ],
+    "correct": 2,
+    "rationale": "Issuing certificates of efficiency to unqualified or non-medical persons is considered an act of professional misconduct."
+  },
+  {
+    "q": "In medical negligence, one of the elements that must be proved is 'Breach of duty'. If a doctor does something they shouldn't have done, this is called:",
+    "options": [
+      "a- Omission",
+      "b- Commission",
+      "c- Admission",
+      "d- Consent"
+    ],
+    "correct": 1,
+    "rationale": "A breach of duty by doing something they did but shouldn't have is called Commission, whereas Omission is not doing something they should have."
+  },
+  {
+    "q": "An unpredictable and unique reaction to a drug due to underlying genetic enzyme deficiencies is an example of:",
+    "options": [
+      "a- Medical negligence",
+      "b- Idiosyncratic response",
+      "c- Contributory negligence",
+      "d- Corporate negligence"
+    ],
+    "correct": 1,
+    "rationale": "An idiosyncratic response to drugs is a unique, unpredicted reaction often due to underlying enzyme deficiencies or genetic variations, and falls under special situations of maloccurrence."
+  },
+  {
+    "q": "In cases of classic surrogacy:",
+    "options": [
+      "a- It is fully legalized and supported by religions in Egypt",
+      "b- The surrogate's own egg is fertilized with sperm from the child's father",
+      "c- The surrogate uses a donor egg exclusively",
+      "d- The biological mother's ovum is always used"
+    ],
+    "correct": 1,
+    "rationale": "In classic surrogacy, the surrogate is inseminated with sperm from the child's father, and her own egg is fertilized while she carries the baby to term."
+  },
+  {
+    "q": "Which of the following is considered a Fetal cause for therapeutic abortion?",
+    "options": [
+      "a- Eclampsia",
+      "b- Maternal hypertension",
+      "c- Vesicular mole",
+      "d- Anencephaly"
+    ],
+    "correct": 3,
+    "rationale": "Fetal causes for therapeutic abortion include serious abnormalities such as anencephaly or Potter syndrome, which result in stillbirth or death soon after birth."
+  },
+  {
+    "q": "The provision of necessities of life, such as intravenous fluids and nasogastric tube feeding, which may be sustained even if the case is irreversible, is termed:",
+    "options": [
+      "a- Extra-ordinary Treatment",
+      "b- Potentially Inappropriate Treatment",
+      "c- Ordinary Treatment",
+      "d- Withholding Treatment"
+    ],
+    "correct": 2,
+    "rationale": "Ordinary Treatment comprises the provision of necessities of life like food, normal respiration, IV fluids, and indwelling catheters."
+  },
+  {
+    "q": "According to Beauchamp and Childress, 'letting die' is acceptable in medicine under which condition?",
+    "options": [
+      "a- When a medical technology is deemed medically futile",
+      "b- When the family cannot afford extra-ordinary treatment",
+      "c- When the physician is accused of malpractice",
+      "d- When the patient gives implied consent"
+    ],
+    "correct": 0,
+    "rationale": "Letting die is acceptable if a medical technology is useless (medically futile) or if a valid surrogate/patient has validly refused a medical technology."
+  },
+  {
+    "q": "The ethical principle based on the Latin sentence 'maxim primum non nocere' (First, do no harm) is:",
+    "options": [
+      "a- Beneficence",
+      "b- Non-maleficence",
+      "c- Justice",
+      "d- Veracity"
+    ],
+    "correct": 1,
+    "rationale": "The principle of non-maleficence involves an ethical and legal duty to avoid harming others, derived from 'maxim primum non nocere'."
+  },
+  {
+    "q": "Which of the following is considered a 'Red Flag' indicating that a patient has lost decision-making capacity?",
+    "options": [
+      "a- Refusing a highly risky treatment",
+      "b- Having a mild physical disability",
+      "c- Significant mental illness like Alzheimer's",
+      "d- Requesting a second opinion"
+    ],
+    "correct": 2,
+    "rationale": "Red flags for losing decision-making capacity include significant mental illness (especially thought disorders & Alzheimer's), dementia, delirium, and coma."
+  },
+  {
+    "q": "According to the guidelines, what is the age of majority above which a patient is considered responsible for all medical decisions if fully competent?",
+    "options": [
+      "a- 16 years",
+      "b- 18 years",
+      "c- 21 years",
+      "d- 15 years"
+    ],
+    "correct": 1,
+    "rationale": "The age of majority is currently 18 years, above which a patient is considered an individual responsible for medical decisions."
+  },
+  {
+    "q": "Regarding the right of withdrawal, a patient can withdraw a previously given consent:",
+    "options": [
+      "a- Only 24 hours before the procedure",
+      "b- Only if the surgeon agrees",
+      "c- At any single time, even seconds before being anesthetized",
+      "d- Never, once written consent is signed"
+    ],
+    "correct": 2,
+    "rationale": "A patient can completely change their mind and withdraw previously given consent at any single time, even just seconds before surgery."
+  },
+  {
+    "q": "Which form of consent is highly prone to misinterpretation by healthcare providers and is best avoided where possible?",
+    "options": [
+      "a- Written Consent",
+      "b- Oral Consent",
+      "c- Assent",
+      "d- Implied Consent"
+    ],
+    "correct": 3,
+    "rationale": "Implied consent is the least legally substantiated form and is highly prone to misinterpretation by the healthcare provider, thus best avoided."
+  },
+  {
+    "q": "To protect a patient's privacy, a healthcare provider should make sure that:",
+    "options": [
+      "a- The patient's body is fully exposed for rapid assessment",
+      "b- The patient's body is exposed ONLY as much as needed by the examination",
+      "c- Patients wait in mixed-gender examination rooms",
+      "d- Relatives are always present during physical examination"
+    ],
+    "correct": 1,
+    "rationale": "One of the summary measures for privacy is making sure the patient's body is exposed ONLY as much as needed by the examination or investigation."
+  },
+  {
+    "q": "Disclosing identifiable medical information is legally and ethically permissible in which of the following conditions?",
+    "options": [
+      "a- To gossip with colleagues",
+      "b- To prevent individual or personal threats such as crimes or STIs",
+      "c- For publishing in a lay press without consent",
+      "d- Upon the request of the patient's employer"
+    ],
+    "correct": 1,
+    "rationale": "It is permissible to disclose confidential information to prevent individual/personal threats, such as crimes or sexually transmitted infections (STIs)."
+  },
+  {
+    "q": "According to the EPEC project and Robert Buckman, how many steps are there in the SPIKES protocol for delivering bad news?",
+    "options": [
+      "a- 4 steps",
+      "b- 5 steps",
+      "c- 6 steps",
+      "d- 7 steps"
+    ],
+    "correct": 2,
+    "rationale": "The SPIKES Protocol for Delivering Bad News is a 6-step protocol adapted from the EPEC project and Robert Buckman."
+  },
+  {
+    "q": "In the SPIKES protocol, the 'I' step refers to:",
+    "options": [
+      "a- Informing the family",
+      "b- Obtaining the patient's INVITATION",
+      "c- Initiating treatment",
+      "d- Identifying the illness"
+    ],
+    "correct": 1,
+    "rationale": "Step 3 is 'I,' which stands for Obtaining the patient's INVITATION, meaning asking the patient and family how they would like to receive information."
+  },
+  {
+    "q": "When dealing with breaking bad news, a common barrier from the healthcare professional's side is:",
+    "options": [
+      "a- Feeling that decisions are not respected",
+      "b- Giving false hope to the patient and family",
+      "c- The patient's lack of medical knowledge",
+      "d- Patient feeling unprepared"
+    ],
+    "correct": 1,
+    "rationale": "A healthcare professional barrier includes giving false hope—telling patients and families what they think they want to hear."
+  },
+  {
+    "q": "A General Practitioner (G.P.) performing a complex surgical operation resulting in the patient's death is an example of:",
+    "options": [
+      "a- Gross incompetence",
+      "b- Inattention",
+      "c- Civil negligence",
+      "d- Undue interference"
+    ],
+    "correct": 0,
+    "rationale": "Gross incompetence, such as a G.P. doing a surgical operation that results in death, is an example of the criminal aspects of malpractice."
+  },
+  {
+    "q": "Which of the following is considered 'Professional Misconduct'?",
+    "options": [
+      "a- Doing clinical drug trials following institutional ethical guidelines",
+      "b- Selling poisons or prescribing steroids to the public without medical indication",
+      "c- Disclosing information required by the judiciary",
+      "d- Displaying the registration number in the clinic"
+    ],
+    "correct": 1,
+    "rationale": "Violating provisions of drugs acts, such as selling poisons to the public or prescribing steroids without medical indication, constitutes professional misconduct."
+  },
+  {
+    "q": "If a patient fails to follow the doctor's instructions regarding drugs and diet, leading to an injury, this is termed:",
+    "options": [
+      "a- Corporate negligence",
+      "b- Composite negligence",
+      "c- Contributory negligence",
+      "d- Criminal negligence"
+    ],
+    "correct": 2,
+    "rationale": "Contributory negligence involves unreasonable conduct by the patient, such as failing to follow doctor's instructions, which contributes to the injury."
+  },
+  {
+    "q": "In civil cases of medical negligence, contributory negligence is considered:",
+    "options": [
+      "a- Irrelevant",
+      "b- A good defense for the doctor",
+      "c- A reason to increase compensation",
+      "d- A criminal offense by the patient"
+    ],
+    "correct": 1,
+    "rationale": "Contributory negligence is a good defense for the doctor in civil cases, though the damages awarded by the court may be reduced."
+  },
+  {
+    "q": "Preoperative responsibilities in anesthesia include:",
+    "options": [
+      "a- Adequate observation of vital signs during surgery",
+      "b- Proper care during recovery",
+      "c- Removal of dentures before operation",
+      "d- Follow-up of surgical complications"
+    ],
+    "correct": 2,
+    "rationale": "Preoperative responsibility in anesthesia includes proper examination, investigations, and the removal of dentures before the operation."
+  },
+  {
+    "q": "The limitation period to file a case against a doctor for alleged negligence is generally:",
+    "options": [
+      "a- Within 6 months",
+      "b- Within 1 year",
+      "c- Within 2 years from the date of alleged negligence",
+      "d- Within 5 years"
+    ],
+    "correct": 2,
+    "rationale": "A defense against negligence is the limitation rule, where the case against the doctor should be filed within two years from the date of alleged negligence."
+  },
+  {
+    "q": "What is the term for a laboratory medical procedure in which fertilization of the ovum is induced outside the female's body?",
+    "options": [
+      "a- Intrauterine Insemination (IUI)",
+      "b- Artificial Insemination Homologous (AIH)",
+      "c- In vitro fertilization (IVF)",
+      "d- Artificial Insemination by Donor (AID)"
+    ],
+    "correct": 2,
+    "rationale": "In vitro fertilization (IVF) is a laboratory medical procedure where fertilization of the ovum is induced outside the female's body and then embedded in the uterus."
+  },
+  {
+    "q": "In 'Gestational surrogacy' (IVF surrogacy), the child is conceived using:",
+    "options": [
+      "a- The surrogate's ovum and biological father's sperm",
+      "b- The biological mother's ovum and biological father's sperm (or donors)",
+      "c- The surrogate's ovum and a donor's sperm",
+      "d- Artificial insemination only"
+    ],
+    "correct": 1,
+    "rationale": "In Gestational surrogacy, the baby is conceived using the biological mother's ovum fertilized with the biological father's sperm, and the embryo is placed in the surrogate's uterus."
+  },
+  {
+    "q": "A known risk associated with Assisted Reproductive Techniques (ART) is:",
+    "options": [
+      "a- A threefold increase in ectopic pregnancies",
+      "b- Decreased chance of multiple births",
+      "c- Increased birth weight of the infant",
+      "d- Absolute elimination of genetic defects"
+    ],
+    "correct": 0,
+    "rationale": "Risks of ART include a threefold increase in ectopic pregnancies, multiple births (35% in IVF), and an increased risk of low birth weight."
+  },
+  {
+    "q": "The majority of early spontaneous abortions are caused by:",
+    "options": [
+      "a- Maternal hypertension",
+      "b- Unexplained causes",
+      "c- Fetal causes (mostly chromosomal aberrations)",
+      "d- Uterine anomalies"
+    ],
+    "correct": 2,
+    "rationale": "Fetal causes constitute the majority of early abortion cases and are mostly due to chromosomal aberrations."
+  },
+  {
+    "q": "Illegal or criminal abortion is sometimes referred to as:",
+    "options": [
+      "a- Therapeutic abortion",
+      "b- Abortion on demand",
+      "c- Spontaneous abortion",
+      "d- Premature labor"
+    ],
+    "correct": 1,
+    "rationale": "Illegal or criminal abortion is defined as induction of abortion for reasons other than saving the mother's life, such as birth control, often called 'abortion on demand'."
+  },
+  {
+    "q": "If a woman alleges an abortion occurred due to assault using an acquired animal fetus, the medical expert can use which test to prove its origin?",
+    "options": [
+      "a- DNA sequencing exclusively",
+      "b- Complete blood count",
+      "c- Precipitin test",
+      "d- Karyotyping"
+    ],
+    "correct": 2,
+    "rationale": "In cases of fabricated abortion where a human or animal fetus is acquired to support a charge, a precipitin test is done to prove if the fetus is human or not."
+  },
+  {
+    "q": "In the context of futile care, what alternative term is recommended instead of 'futile'?",
+    "options": [
+      "a- Incompetent care",
+      "b- Potentially Inappropriate",
+      "c- Extra-ordinary treatment",
+      "d- Paternalistic care"
+    ],
+    "correct": 1,
+    "rationale": "It is recommended to use the term 'Potentially Inappropriate' to describe excessive medical intervention with little prospect of altering a patient's ultimate clinical outcome, instead of 'futile'."
+  },
+  {
+    "q": "Cardiopulmonary Resuscitation (CPR) may be withheld ethically if:",
+    "options": [
+      "a- The patient requests it but the family objects",
+      "b- The hospital is overcrowded",
+      "c- The treating physician judges the resuscitation efforts to be futile",
+      "d- The patient has a mild chronic illness"
+    ],
+    "correct": 2,
+    "rationale": "CPR may be withheld, even if requested, when efforts to resuscitate a patient are judged by the treating physician to be medically futile."
+  },
+  {
+    "q": "The provision of necessities of life that usually pertain to food, normal respiration, and elimination (e.g., indwelling catheters) is defined as:",
+    "options": [
+      "a- Ordinary Treatment",
+      "b- Extra-ordinary Treatment",
+      "c- Withholding treatment",
+      "d- Surrogate parenting"
+    ],
+    "correct": 0,
+    "rationale": "Ordinary treatment comprises the provision of necessities of life like food, normal respiration, and elimination processes, and may be sustained even if the case is irreversible."
+  },
+  {
+    "q": "Using aggressive modalities that artificially prolong the life of a patient, sometimes based on family capacity, is known as:",
+    "options": [
+      "a- Ordinary Treatment",
+      "b- Extra-ordinary Treatment",
+      "c- Letting die",
+      "d- Benevolent deception"
+    ],
+    "correct": 1,
+    "rationale": "Extra-ordinary Treatment comprises the use of aggressive modalities that artificially prolong the life of the patient."
+  },
+  {
+    "q": "According to Beauchamp and Childress, what is defined as a causal action that deliberately brings about another's death?",
+    "options": [
+      "a- Letting die",
+      "b- Withholding treatment",
+      "c- Killing",
+      "d- Medical maloccurrence"
+    ],
+    "correct": 2,
+    "rationale": "Killing is a causal action that deliberately brings about another's death, distinguishing it from letting die, which is the avoidance of causal intervention."
+  },
+  {
+    "q": "'Letting die' is deemed prima facie acceptable in medicine if:",
+    "options": [
+      "a- A medical technology is medically futile",
+      "b- The doctor decides without consulting the patient",
+      "c- The patient lacks capacity but has no surrogate",
+      "d- The treatment is ordinary and cheap"
+    ],
+    "correct": 0,
+    "rationale": "Letting die is acceptable under two conditions: if a medical technology is useless (medically futile) or if patients (or valid surrogates) have validly refused the treatment."
+  },
+  {
+    "q": "When a patient files a lawsuit in a civil court for compensation due to an injury suffered from negligence, this represents the:",
+    "options": [
+      "a- Criminal aspect of malpractice",
+      "b- Civil aspect of malpractice",
+      "c- Corporate negligence",
+      "d- Professional misconduct"
+    ],
+    "correct": 1,
+    "rationale": "The civil aspect of malpractice involves medical practices leading to damage that can be compensated by paying money, such as when a patient brings a suit for compensation."
+  },
+  {
+    "q": "Which rule states that a competent adult has the absolute legal and ethical right to refuse any medical treatment, even if that treatment is lifesaving?",
+    "options": [
+      "a- The Emergency Exception Rule",
+      "b- The Core Rule of Informed Refusal",
+      "c- The Principle of Justice",
+      "d- The Rule of Surrogate Decision Makers"
+    ],
+    "correct": 1,
+    "rationale": "The Core Rule of Informed Refusal dictates that a competent adult patient has the absolute legal and ethical right to refuse any medical treatment, even if it is lifesaving."
+  }
+];
+
+// مفتاح فريد للتخزين المحلي بناءً على اسم الامتحان لمنع تداخل الامتحانات المختلفة
+const localStorageKey = "exam_state_" + btoa("Medical Ethics - 60 MCQs");
+
+let activeQuestionsList = [...masterExamSet];
+let currentTrackIdx = 0;
+let sessionScore = 0;
+let trackingSelections = new Array(activeQuestionsList.length).fill(null);
+let wrongQuestionsIndices = [];
+
+function loadExamStateFromStorage() {
+    let savedState = localStorage.getItem(localStorageKey);
+    if (savedState) {
+        try {
+            let parsed = JSON.parse(savedState);
+            currentTrackIdx = parsed.currentTrackIdx || 0;
+            sessionScore = parsed.sessionScore || 0;
+            trackingSelections = parsed.trackingSelections || new Array(activeQuestionsList.length).fill(null);
+            
+            if (parsed.wrongQuestionsText && parsed.wrongQuestionsText.length > 0) {
+                wrongQuestionsIndices = masterExamSet.filter(item => parsed.wrongQuestionsText.includes(item.q));
+            }
+            
+            if (parsed.customBannerText) {
+                document.getElementById("globalPrayerBanner").innerText = parsed.customBannerText;
+            }
+            
+            if (parsed.isFinished) {
+                displayFinalSummaryReport();
+                return;
+            }
+        } catch (e) {
+            console.error("Error parsing local storage state", e);
+        }
+    }
+    renderActiveQuizSet();
+}
+
+function saveExamStateToStorage(isFinished = false) {
+    let stateObj = {
+        currentTrackIdx: currentTrackIdx,
+        sessionScore: sessionScore,
+        trackingSelections: trackingSelections,
+        wrongQuestionsText: wrongQuestionsIndices.map(item => item.q),
+        customBannerText: document.getElementById("globalPrayerBanner").innerText,
+        isFinished: isFinished
+    };
+    localStorage.setItem(localStorageKey, JSON.stringify(stateObj));
+}
+
+function launchExamEnvironment() {
+    let inputPrayer = document.getElementById("userCustomPrayerInput").value.trim();
+    let finalBannerText = inputPrayer !== "" ? "💡 " + inputPrayer + " 💡" : "💡 " + defaultPrayerText + " 💡";
+    
+    document.getElementById("globalPrayerBanner").innerText = finalBannerText;
+    document.getElementById("introScreen").style.display = "none";
+    document.getElementById("globalPrayerBanner").style.display = "block";
+    document.getElementById("examWrapper").style.display = "block";
+    
+    // حفظ النص المخصص فور الدخول
+    let savedState = localStorage.getItem(localStorageKey);
+    if (!savedState) {
+        saveExamStateToStorage(false);
+    }
+    
+    loadExamStateFromStorage();
+}
+
+function renderActiveQuizSet() {
+    const container = document.getElementById('dynamicQuizContainer');
+    container.innerHTML = '';
+    
+    activeQuestionsList.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = `question-card ${index === currentTrackIdx ? 'active' : ''}`;
+        card.id = `q-card-${index}`;
+        
+        const qText = document.createElement('div');
+        qText.className = 'question-text';
+        qText.innerText = item.q;
+        card.appendChild(qText);
+        
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options-list';
+        
+        item.options.forEach((optionText, optionIndex) => {
+            const optionButton = document.createElement('button');
+            optionButton.className = 'option-item';
+            optionButton.innerText = optionText;
+            optionButton.onclick = (e) => processSelectedAnswer(index, optionIndex, e);
+            
+            if (trackingSelections[index] !== null) {
+                if (optionIndex === item.correct) {
+                    optionButton.classList.add('correct');
+                } else if (optionIndex === trackingSelections[index]) {
+                    optionButton.classList.add('incorrect');
+                }
+            }
+            optionsDiv.appendChild(optionButton);
+        });
+        card.appendChild(optionsDiv);
+        
+        const explanationBoxElement = document.createElement('div');
+        explanationBoxElement.className = 'explanation-box';
+        explanationBoxElement.id = `explanation-box-${index}`;
+        explanationBoxElement.innerHTML = `<h4>💡 Rationale:</h4>${item.rationale}`;
+        
+        if (trackingSelections[index] !== null) {
+            explanationBoxElement.style.display = 'block';
+        }
+        card.appendChild(explanationBoxElement);
+        
+        container.appendChild(card);
+    });
+    
+    document.getElementById('scoreBadge').innerText = `Score: ${sessionScore}`;
+    document.getElementById('prevQuestionBtn').disabled = currentTrackIdx === 0;
+    if (currentTrackIdx === activeQuestionsList.length - 1) {
+        document.getElementById('nextQuestionBtn').innerText = 'Submit Assessment';
+    } else {
+        document.getElementById('nextQuestionBtn').innerText = 'Next Question';
+    }
+    updateInterfaceState();
+}
+
+function processSelectedAnswer(questionIndex, chosenIndex, event) {
+    if (trackingSelections[questionIndex] !== null) return;
+    
+    trackingSelections[questionIndex] = chosenIndex;
+    const currentQuestionData = activeQuestionsList[questionIndex];
+    const cardElement = document.getElementById(`q-card-${questionIndex}`);
+    const optionButtons = cardElement.querySelectorAll('.option-item');
+    const feedbackBox = document.getElementById('explanation-box-' + questionIndex);
+    
+    if (chosenIndex === currentQuestionData.correct) {
+        optionButtons[chosenIndex].classList.add('correct');
+        sessionScore++;
+        triggerTopToBottomCascade();
+    } else {
+        optionButtons[chosenIndex].classList.add('incorrect');
+        optionButtons[currentQuestionData.correct].classList.add('correct');
+        if (!wrongQuestionsIndices.includes(currentQuestionData)) {
+            wrongQuestionsIndices.push(currentQuestionData);
+        }
+    }
+    
+    document.getElementById('scoreBadge').innerText = `Score: ${sessionScore}`;
+    feedbackBox.style.display = 'block';
+    saveExamStateToStorage(false);
+}
+
+function triggerTopToBottomCascade() {
+    const cascadeGems = ['✨', '⭐', '❤️', '💖', '🌟', '💕', '💫'];
+    for (let i = 0; i < 22; i++) {
+        const particle = document.createElement('div');
+        particle.className = 'heart-particle';
+        particle.innerText = cascadeGems[Math.floor(Math.random() * cascadeGems.length)];
+        
+        const randomLeft = Math.random() * 100;
+        particle.style.left = `${randomLeft}%`;
+        
+        const moveX = (Math.random() - 0.5) * 140;
+        const moveRot = (Math.random() - 0.5) * 540;
+        
+        particle.style.setProperty('--x-move', `${moveX}px`);
+        particle.style.setProperty('--rot-move', `${moveRot}deg`);
+        
+        particle.style.fontSize = `${Math.floor(Math.random() * 10) + 18}px`;
+        const randomDelay = Math.random() * 0.5;
+        particle.style.animationDelay = `${randomDelay}s`;
+        
+        document.body.appendChild(particle);
+        setTimeout(() => { particle.remove(); }, 2400);
+    }
+}
+
+function navigateQuestion(direction) {
+    const currentlyActiveCard = document.getElementById(`q-card-${currentTrackIdx}`);
+    if (currentlyActiveCard) {
+        currentlyActiveCard.classList.remove('active');
+    }
+    
+    currentTrackIdx += direction;
+    saveExamStateToStorage(false);
+    
+    if (currentTrackIdx >= activeQuestionsList.length) {
+        displayFinalSummaryReport();
+    } else {
+        const nextTargetCard = document.getElementById(`q-card-${currentTrackIdx}`);
+        if (nextTargetCard) {
+            nextTargetCard.classList.add('active');
+        }
+        
+        document.getElementById('prevQuestionBtn').disabled = currentTrackIdx === 0;
+        if (currentTrackIdx === activeQuestionsList.length - 1) {
+            document.getElementById('nextQuestionBtn').innerText = 'Submit Assessment';
+        } else {
+            document.getElementById('nextQuestionBtn').innerText = 'Next Question';
+        }
+        updateInterfaceState();
+    }
+}
+
+function updateInterfaceState() {
+    document.getElementById('questionNum').innerText = `Question ${currentTrackIdx + 1} of ${activeQuestionsList.length}`;
+    const horizontalProgressPercent = (currentTrackIdx / activeQuestionsList.length) * 100;
+    document.getElementById('progressBarFill').style.width = `${horizontalProgressPercent}%`;
+}
+
+function displayFinalSummaryReport() {
+    saveExamStateToStorage(true);
+    document.getElementById('dynamicQuizContainer').style.display = 'none';
+    document.querySelector('.quiz-metrics').style.display = 'none';
+    document.querySelector('.progress-bar').style.display = 'none';
+    document.getElementById('prevQuestionBtn').style.display = 'none';
+    document.getElementById('nextQuestionBtn').style.display = 'none';
+    
+    document.getElementById('finalSummaryPanel').style.display = 'block';
+    document.getElementById('finalScoreDisplay').innerText = `${sessionScore} / ${activeQuestionsList.length}`;
+    
+    const retakeWrongBtn = document.getElementById('retakeWrongBtn');
+    if (wrongQuestionsIndices.length > 0) {
+        retakeWrongBtn.style.display = 'inline-block';
+        document.getElementById('summaryMessageText').innerText = `لديك ${wrongQuestionsIndices.length} أخطاء طفيفة، اضغط بالأسفل لاستهدافها وحلها بشكل مباشر!`;
+    } else {
+        retakeWrongBtn.style.display = 'none';
+        document.getElementById('summaryMessageText').innerText = "مذهل! لقد قمت بحل كافة الأسئلة بنجاح وتفوق ساحق 100%!";
+    }
+}
+
+function resetFullExamState() {
+    localStorage.removeItem(localStorageKey);
+    window.location.reload();
+}
+
+function startWrongQuestionsOnlyMode() {
+    activeQuestionsList = [...wrongQuestionsIndices];
+    wrongQuestionsIndices = [];
+    currentTrackIdx = 0;
+    sessionScore = 0;
+    trackingSelections = new Array(activeQuestionsList.length).fill(null);
+    saveExamStateToStorage(false);
+    
+    document.getElementById('finalSummaryPanel').style.display = 'none';
+    document.getElementById('dynamicQuizContainer').style.display = 'block';
+    document.querySelector('.quiz-metrics').style.display = 'flex';
+    document.querySelector('.progress-bar').style.display = 'block';
+    document.getElementById('prevQuestionBtn').style.display = 'inline-block';
+    document.getElementById('nextQuestionBtn').style.display = 'inline-block';
+    document.getElementById('nextQuestionBtn').innerText = activeQuestionsList.length === 1 ? 'Submit Assessment' : 'Next Question';
+    document.getElementById('scoreBadge').innerText = `Score: 0`;
+    
+    renderActiveQuizSet();
+}
+
+// فحص أولي للـ LocalStorage؛ إذا كان الطالب مسجلاً مسبقاً، تخطى شاشة البداية مباشرة حفاظاً على تقدمه
+window.onload = function() {
+    let savedState = localStorage.getItem(localStorageKey);
+    if (savedState) {
+        launchExamEnvironment();
+    } else {
+        playIntroTypewriter();
+    }
+};
+</script>
+
+</body>
+</html>
+<script id="exam-metadata" type="application/json">{"filename":"medical_ethics___60_mcqs.html","title":"Medical Ethics - 60 MCQs","prayer":"💚 لو الملف ده سهل عليكم أي حاجة، أتمنى تفتكروني بدعوة حلوة بظهر الغيب بالتوفيق وتيسير الحال.. ربنا يكلل تعبنا كلنا بالنجاح 💚","templateName":"template_1.html","questions":[{"q":"The time of an informed consent ends when:","options":["a- The patient leaves the facility","b- The procedure or study ends","c- submits the procedure","d- patient agree to the consent"],"correct":1,"rationale":"Consent is tied to a specific proposed treatment or study. Once that specific medical intervention or procedure concludes, the consent for it naturally ends."},{"q":"When can a woman have an abortion in Egypt?","options":["a- Hormone dependent malignancy","b- when mother asks","c- Maternal financial instability","d- birth control"],"correct":0,"rationale":"Legal or therapeutic abortion is indicated for maternal causes such as chronic diseases or malignancy, especially hormone-dependent ones, to save the mother's life."},{"q":"The futility of medical care depends on?","options":["a- Whether the treatment have an overall benefit on the patient","b- when patients wants","c- when all doctors agree on a treatment","d- whether treatment make patient live a bit longer"],"correct":0,"rationale":"Medical futility is determined when a treating health care provider judges that further medical treatment or intervention would have no useful result or realistic likelihood of medical benefit to the patient."},{"q":"What type of insemination is legal in Egypt?","options":["a- homologous","b- donor","c- Surrogacy using donor egg and donor sperm","d- Artificial insemination using anonymous sperm"],"correct":0,"rationale":"Artificial insemination homologous (AIH), where the semen is obtained from the spouse, is a legal procedure, while donor insemination (AID) is illegal and against morals and religions in Egypt."},{"q":"A less ideal outcome that is unrelated to the quality of the medical care:","options":["a- medical maloccurence","b- medical malpractice","c- Negligence","d- Liability"],"correct":0,"rationale":"Medical maloccurrence is defined as a less than ideal outcome that is unrelated to the quality of medical care delivered by the health care team, such as unavoidable complications."},{"q":"A patient has lost consent when:","options":["a- under 18 years","b- traumatic coma","c- dellerium patient","d- all of the above"],"correct":3,"rationale":"Decision-making capacity is lost in minors (under the age of majority), in cases of coma (traumatic, toxic, metabolic), and in significant psychological illnesses like delirium."},{"q":"Conditions when disclosing professional secrecy is permissible:","options":["a- by request of patient","b- for the sake of doctor himself","c- for the sake of public","d- all of the above"],"correct":3,"rationale":"Disclosure is permissible on the request of the patient, for the sake of the public (e.g., infectious diseases), and for the doctor to defend himself against malpractice claims."},{"q":"The right of the patient to refuse or accept the proposed examination:","options":["a- autonomy","b- paternalism","c- benefecience","d- confidentiality"],"correct":0,"rationale":"Patient autonomy is the fundamental principle that refers to the patient's right to refuse or accept the proposed examination, investigations, or treatment based on free decision."},{"q":"Lack of reasonable medical skills defined as:","options":["a- negligence","b- incompetence","c- trustworthiness","d- Impairment"],"correct":1,"rationale":"Incompetence is strictly defined as the lack of reasonable medical skills or failure to follow basic medical principles."},{"q":"Prioritizing limited hospital beds based on the urgency of a patient's condition rather than 'first-come, first-served' is an application of which ethical principle?","options":["a- Principle of Beneficence","b- Principle of Justice","c- Principle of Veracity","d- Principle of Fidelity"],"correct":1,"rationale":"The principle of justice implies fairness in the distribution of medical services and resource allocation based on fair criteria."},{"q":"In Medical Practice, obtaining informed consent means the voluntary agreement of the patient to undergo:","options":["a- Only therapeutic treatments","b- Only diagnostic investigations","c- A specific medical intervention, whether diagnostic or therapeutic","d- Any future procedures decided by the physician"],"correct":2,"rationale":"Consent means the voluntary agreement of the patient to undergo a specific medical intervention, whether it is a diagnostic investigation or a therapeutic treatment."},{"q":"Which of the following is the most legally substantiated form of consent and is mandatory for major surgical procedures?","options":["a- Oral Consent","b- Implied Consent","c- Written Consent","d- Assent"],"correct":2,"rationale":"Written consent is the most legally substantiated form, requires the patient's signature, and is mandatory for major surgical procedures and general anesthesia."},{"q":"Treating a competent adult patient against their explicit will is legally classified as:","options":["a- Corporate negligence","b- Medical maloccurrence","c- Assault and battery","d- Benevolent deception"],"correct":2,"rationale":"Touching a patient or performing any medical procedure without valid consent is equivalent to attacking someone and is legally classified as assault and battery."},{"q":"A competent adult patient accepts local first aid for a wound but refuses ambulance transport to the hospital. This situation reflects the patient's right to:","options":["a- Partial Refusal","b- Implied Consent","c- Complete withdrawal of care","d- Surrogate decision making"],"correct":0,"rationale":"Partial refusal means that a patient can accept one specific component of care (like first aid) while legally refusing another part (like transport), without being forced to accept the whole package."},{"q":"For a patient to possess valid capacity to give consent, they must be oriented to which 3 spheres?","options":["a- Disease, Treatment, Alternatives","b- Time, Place, and Persons","c- Self, Doctor, and Hospital","d- Past, Present, and Future"],"correct":1,"rationale":"A patient must be conscious, fully awake, and oriented to three spheres: Time, Place, and Persons to have decision-making capacity."},{"q":"In a critical emergency where immediate intervention is required to save a life and no surrogate is available, what does the legal decision tree dictate?","options":["a- The physician must wait for a court order","b- The physician must withhold treatment to respect autonomy","c- Consent is legally presumed and treatment can proceed immediately","d- The physician must consult two other specialists before acting"],"correct":2,"rationale":"Under the Emergency Exception Rule, if immediate intervention is required to save a life and no surrogate is available, consent is legally presumed and the physician can proceed immediately."},{"q":"Which principle involves telling the truth, except in some cases where 'benevolent deception' is practiced?","options":["a- Autonomy","b- Veracity","c- Justice","d- Fidelity"],"correct":1,"rationale":"The principle of veracity involves telling the truth, although in some cases benevolent deception may be practiced."},{"q":"To protect a patient's privacy during a physical examination, the health care provider must ensure that:","options":["a- The examination takes place in a waiting area","b- The patient's entire body is exposed","c- The examination takes place in isolation from other patients","d- Unrelated non-hospital persons are present"],"correct":2,"rationale":"Providers must make sure all physical examinations take place in isolation from other patients and avoid examining patients in corridors or waiting areas to protect privacy."},{"q":"In the SPIKES protocol for breaking bad news, the 'P' stands for:","options":["a- Paternalism","b- Patient safety","c- Assessing the patient's Perception","d- Performing further tests"],"correct":2,"rationale":"The second step in the SPIKES protocol is 'P,' which stands for Assessing the patient's Perception by establishing what they already know about their health."},{"q":"When giving KNOWLEDGE and information to a patient (Step 4 of SPIKES), the physician should:","options":["a- Use complex medical jargon to be accurate","b- Deliver all information in a single, steady monologue","c- Minimize the severity of the situation to 'soften the blow'","d- Use simple language and pause frequently to check for understanding"],"correct":3,"rationale":"Physicians should use simple language, pause frequently to check for understanding, and avoid delivering information in a single steady monologue."},{"q":"An overriding of individual choices or intentional actions by a physician in order to provide benefit to the patient is known as:","options":["a- Autonomy","b- Paternalism","c- Veracity","d- Informed consent"],"correct":1,"rationale":"Paternalism is defined as overriding individual choices or actions to provide benefit to that individual, and it is considered a violation of the patient's autonomy rights."},{"q":"A surgeon operates on the wrong limb. This criminal aspect of medical malpractice is considered:","options":["a- Criminal indifference","b- Gross incompetence","c- Undue interference","d- Inattention"],"correct":2,"rationale":"Undue interference by a physician includes actions such as amputating the wrong limb or surgically grading lymphoma instead of using imaging."},{"q":"A hospital is held liable for providing defective equipment and retaining incompetent employees. This falls under:","options":["a- Contributory negligence","b- Composite negligence","c- Corporate negligence","d- Professional misconduct"],"correct":2,"rationale":"Corporate negligence occurs when a hospital fails to meet accepted standards, such as providing defective equipment or retaining incompetent employees."},{"q":"A physician issuing certificates of efficiency in modern medicine to unqualified persons is an act of:","options":["a- Medical maloccurrence","b- Contributory negligence","c- Professional Misconduct","d- Therapeutic misadventure"],"correct":2,"rationale":"Issuing certificates of efficiency to unqualified or non-medical persons is considered an act of professional misconduct."},{"q":"In medical negligence, one of the elements that must be proved is 'Breach of duty'. If a doctor does something they shouldn't have done, this is called:","options":["a- Omission","b- Commission","c- Admission","d- Consent"],"correct":1,"rationale":"A breach of duty by doing something they did but shouldn't have is called Commission, whereas Omission is not doing something they should have."},{"q":"An unpredictable and unique reaction to a drug due to underlying genetic enzyme deficiencies is an example of:","options":["a- Medical negligence","b- Idiosyncratic response","c- Contributory negligence","d- Corporate negligence"],"correct":1,"rationale":"An idiosyncratic response to drugs is a unique, unpredicted reaction often due to underlying enzyme deficiencies or genetic variations, and falls under special situations of maloccurrence."},{"q":"In cases of classic surrogacy:","options":["a- It is fully legalized and supported by religions in Egypt","b- The surrogate's own egg is fertilized with sperm from the child's father","c- The surrogate uses a donor egg exclusively","d- The biological mother's ovum is always used"],"correct":1,"rationale":"In classic surrogacy, the surrogate is inseminated with sperm from the child's father, and her own egg is fertilized while she carries the baby to term."},{"q":"Which of the following is considered a Fetal cause for therapeutic abortion?","options":["a- Eclampsia","b- Maternal hypertension","c- Vesicular mole","d- Anencephaly"],"correct":3,"rationale":"Fetal causes for therapeutic abortion include serious abnormalities such as anencephaly or Potter syndrome, which result in stillbirth or death soon after birth."},{"q":"The provision of necessities of life, such as intravenous fluids and nasogastric tube feeding, which may be sustained even if the case is irreversible, is termed:","options":["a- Extra-ordinary Treatment","b- Potentially Inappropriate Treatment","c- Ordinary Treatment","d- Withholding Treatment"],"correct":2,"rationale":"Ordinary Treatment comprises the provision of necessities of life like food, normal respiration, IV fluids, and indwelling catheters."},{"q":"According to Beauchamp and Childress, 'letting die' is acceptable in medicine under which condition?","options":["a- When a medical technology is deemed medically futile","b- When the family cannot afford extra-ordinary treatment","c- When the physician is accused of malpractice","d- When the patient gives implied consent"],"correct":0,"rationale":"Letting die is acceptable if a medical technology is useless (medically futile) or if a valid surrogate/patient has validly refused a medical technology."},{"q":"The ethical principle based on the Latin sentence 'maxim primum non nocere' (First, do no harm) is:","options":["a- Beneficence","b- Non-maleficence","c- Justice","d- Veracity"],"correct":1,"rationale":"The principle of non-maleficence involves an ethical and legal duty to avoid harming others, derived from 'maxim primum non nocere'."},{"q":"Which of the following is considered a 'Red Flag' indicating that a patient has lost decision-making capacity?","options":["a- Refusing a highly risky treatment","b- Having a mild physical disability","c- Significant mental illness like Alzheimer's","d- Requesting a second opinion"],"correct":2,"rationale":"Red flags for losing decision-making capacity include significant mental illness (especially thought disorders & Alzheimer's), dementia, delirium, and coma."},{"q":"According to the guidelines, what is the age of majority above which a patient is considered responsible for all medical decisions if fully competent?","options":["a- 16 years","b- 18 years","c- 21 years","d- 15 years"],"correct":1,"rationale":"The age of majority is currently 18 years, above which a patient is considered an individual responsible for medical decisions."},{"q":"Regarding the right of withdrawal, a patient can withdraw a previously given consent:","options":["a- Only 24 hours before the procedure","b- Only if the surgeon agrees","c- At any single time, even seconds before being anesthetized","d- Never, once written consent is signed"],"correct":2,"rationale":"A patient can completely change their mind and withdraw previously given consent at any single time, even just seconds before surgery."},{"q":"Which form of consent is highly prone to misinterpretation by healthcare providers and is best avoided where possible?","options":["a- Written Consent","b- Oral Consent","c- Assent","d- Implied Consent"],"correct":3,"rationale":"Implied consent is the least legally substantiated form and is highly prone to misinterpretation by the healthcare provider, thus best avoided."},{"q":"To protect a patient's privacy, a healthcare provider should make sure that:","options":["a- The patient's body is fully exposed for rapid assessment","b- The patient's body is exposed ONLY as much as needed by the examination","c- Patients wait in mixed-gender examination rooms","d- Relatives are always present during physical examination"],"correct":1,"rationale":"One of the summary measures for privacy is making sure the patient's body is exposed ONLY as much as needed by the examination or investigation."},{"q":"Disclosing identifiable medical information is legally and ethically permissible in which of the following conditions?","options":["a- To gossip with colleagues","b- To prevent individual or personal threats such as crimes or STIs","c- For publishing in a lay press without consent","d- Upon the request of the patient's employer"],"correct":1,"rationale":"It is permissible to disclose confidential information to prevent individual/personal threats, such as crimes or sexually transmitted infections (STIs)."},{"q":"According to the EPEC project and Robert Buckman, how many steps are there in the SPIKES protocol for delivering bad news?","options":["a- 4 steps","b- 5 steps","c- 6 steps","d- 7 steps"],"correct":2,"rationale":"The SPIKES Protocol for Delivering Bad News is a 6-step protocol adapted from the EPEC project and Robert Buckman."},{"q":"In the SPIKES protocol, the 'I' step refers to:","options":["a- Informing the family","b- Obtaining the patient's INVITATION","c- Initiating treatment","d- Identifying the illness"],"correct":1,"rationale":"Step 3 is 'I,' which stands for Obtaining the patient's INVITATION, meaning asking the patient and family how they would like to receive information."},{"q":"When dealing with breaking bad news, a common barrier from the healthcare professional's side is:","options":["a- Feeling that decisions are not respected","b- Giving false hope to the patient and family","c- The patient's lack of medical knowledge","d- Patient feeling unprepared"],"correct":1,"rationale":"A healthcare professional barrier includes giving false hope—telling patients and families what they think they want to hear."},{"q":"A General Practitioner (G.P.) performing a complex surgical operation resulting in the patient's death is an example of:","options":["a- Gross incompetence","b- Inattention","c- Civil negligence","d- Undue interference"],"correct":0,"rationale":"Gross incompetence, such as a G.P. doing a surgical operation that results in death, is an example of the criminal aspects of malpractice."},{"q":"Which of the following is considered 'Professional Misconduct'?","options":["a- Doing clinical drug trials following institutional ethical guidelines","b- Selling poisons or prescribing steroids to the public without medical indication","c- Disclosing information required by the judiciary","d- Displaying the registration number in the clinic"],"correct":1,"rationale":"Violating provisions of drugs acts, such as selling poisons to the public or prescribing steroids without medical indication, constitutes professional misconduct."},{"q":"If a patient fails to follow the doctor's instructions regarding drugs and diet, leading to an injury, this is termed:","options":["a- Corporate negligence","b- Composite negligence","c- Contributory negligence","d- Criminal negligence"],"correct":2,"rationale":"Contributory negligence involves unreasonable conduct by the patient, such as failing to follow doctor's instructions, which contributes to the injury."},{"q":"In civil cases of medical negligence, contributory negligence is considered:","options":["a- Irrelevant","b- A good defense for the doctor","c- A reason to increase compensation","d- A criminal offense by the patient"],"correct":1,"rationale":"Contributory negligence is a good defense for the doctor in civil cases, though the damages awarded by the court may be reduced."},{"q":"Preoperative responsibilities in anesthesia include:","options":["a- Adequate observation of vital signs during surgery","b- Proper care during recovery","c- Removal of dentures before operation","d- Follow-up of surgical complications"],"correct":2,"rationale":"Preoperative responsibility in anesthesia includes proper examination, investigations, and the removal of dentures before the operation."},{"q":"The limitation period to file a case against a doctor for alleged negligence is generally:","options":["a- Within 6 months","b- Within 1 year","c- Within 2 years from the date of alleged negligence","d- Within 5 years"],"correct":2,"rationale":"A defense against negligence is the limitation rule, where the case against the doctor should be filed within two years from the date of alleged negligence."},{"q":"What is the term for a laboratory medical procedure in which fertilization of the ovum is induced outside the female's body?","options":["a- Intrauterine Insemination (IUI)","b- Artificial Insemination Homologous (AIH)","c- In vitro fertilization (IVF)","d- Artificial Insemination by Donor (AID)"],"correct":2,"rationale":"In vitro fertilization (IVF) is a laboratory medical procedure where fertilization of the ovum is induced outside the female's body and then embedded in the uterus."},{"q":"In 'Gestational surrogacy' (IVF surrogacy), the child is conceived using:","options":["a- The surrogate's ovum and biological father's sperm","b- The biological mother's ovum and biological father's sperm (or donors)","c- The surrogate's ovum and a donor's sperm","d- Artificial insemination only"],"correct":1,"rationale":"In Gestational surrogacy, the baby is conceived using the biological mother's ovum fertilized with the biological father's sperm, and the embryo is placed in the surrogate's uterus."},{"q":"A known risk associated with Assisted Reproductive Techniques (ART) is:","options":["a- A threefold increase in ectopic pregnancies","b- Decreased chance of multiple births","c- Increased birth weight of the infant","d- Absolute elimination of genetic defects"],"correct":0,"rationale":"Risks of ART include a threefold increase in ectopic pregnancies, multiple births (35% in IVF), and an increased risk of low birth weight."},{"q":"The majority of early spontaneous abortions are caused by:","options":["a- Maternal hypertension","b- Unexplained causes","c- Fetal causes (mostly chromosomal aberrations)","d- Uterine anomalies"],"correct":2,"rationale":"Fetal causes constitute the majority of early abortion cases and are mostly due to chromosomal aberrations."},{"q":"Illegal or criminal abortion is sometimes referred to as:","options":["a- Therapeutic abortion","b- Abortion on demand","c- Spontaneous abortion","d- Premature labor"],"correct":1,"rationale":"Illegal or criminal abortion is defined as induction of abortion for reasons other than saving the mother's life, such as birth control, often called 'abortion on demand'."},{"q":"If a woman alleges an abortion occurred due to assault using an acquired animal fetus, the medical expert can use which test to prove its origin?","options":["a- DNA sequencing exclusively","b- Complete blood count","c- Precipitin test","d- Karyotyping"],"correct":2,"rationale":"In cases of fabricated abortion where a human or animal fetus is acquired to support a charge, a precipitin test is done to prove if the fetus is human or not."},{"q":"In the context of futile care, what alternative term is recommended instead of 'futile'?","options":["a- Incompetent care","b- Potentially Inappropriate","c- Extra-ordinary treatment","d- Paternalistic care"],"correct":1,"rationale":"It is recommended to use the term 'Potentially Inappropriate' to describe excessive medical intervention with little prospect of altering a patient's ultimate clinical outcome, instead of 'futile'."},{"q":"Cardiopulmonary Resuscitation (CPR) may be withheld ethically if:","options":["a- The patient requests it but the family objects","b- The hospital is overcrowded","c- The treating physician judges the resuscitation efforts to be futile","d- The patient has a mild chronic illness"],"correct":2,"rationale":"CPR may be withheld, even if requested, when efforts to resuscitate a patient are judged by the treating physician to be medically futile."},{"q":"The provision of necessities of life that usually pertain to food, normal respiration, and elimination (e.g., indwelling catheters) is defined as:","options":["a- Ordinary Treatment","b- Extra-ordinary Treatment","c- Withholding treatment","d- Surrogate parenting"],"correct":0,"rationale":"Ordinary treatment comprises the provision of necessities of life like food, normal respiration, and elimination processes, and may be sustained even if the case is irreversible."},{"q":"Using aggressive modalities that artificially prolong the life of a patient, sometimes based on family capacity, is known as:","options":["a- Ordinary Treatment","b- Extra-ordinary Treatment","c- Letting die","d- Benevolent deception"],"correct":1,"rationale":"Extra-ordinary Treatment comprises the use of aggressive modalities that artificially prolong the life of the patient."},{"q":"According to Beauchamp and Childress, what is defined as a causal action that deliberately brings about another's death?","options":["a- Letting die","b- Withholding treatment","c- Killing","d- Medical maloccurrence"],"correct":2,"rationale":"Killing is a causal action that deliberately brings about another's death, distinguishing it from letting die, which is the avoidance of causal intervention."},{"q":"'Letting die' is deemed prima facie acceptable in medicine if:","options":["a- A medical technology is medically futile","b- The doctor decides without consulting the patient","c- The patient lacks capacity but has no surrogate","d- The treatment is ordinary and cheap"],"correct":0,"rationale":"Letting die is acceptable under two conditions: if a medical technology is useless (medically futile) or if patients (or valid surrogates) have validly refused the treatment."},{"q":"When a patient files a lawsuit in a civil court for compensation due to an injury suffered from negligence, this represents the:","options":["a- Criminal aspect of malpractice","b- Civil aspect of malpractice","c- Corporate negligence","d- Professional misconduct"],"correct":1,"rationale":"The civil aspect of malpractice involves medical practices leading to damage that can be compensated by paying money, such as when a patient brings a suit for compensation."},{"q":"Which rule states that a competent adult has the absolute legal and ethical right to refuse any medical treatment, even if that treatment is lifesaving?","options":["a- The Emergency Exception Rule","b- The Core Rule of Informed Refusal","c- The Principle of Justice","d- The Rule of Surrogate Decision Makers"],"correct":1,"rationale":"The Core Rule of Informed Refusal dictates that a competent adult patient has the absolute legal and ethical right to refuse any medical treatment, even if it is lifesaving."}],"questionsCount":60,"repoName":"medical-ethics","liveUrl":"https://IbrahimMedExams.github.io/medical-ethics/"}</script>
